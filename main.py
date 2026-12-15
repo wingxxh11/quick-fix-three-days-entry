@@ -1,24 +1,25 @@
 """Quick Fix, Three Days Later.
 
 One status line from an AI agent whose quick fix became a
-three-day rewrite. The joke is told as a diff stat: the
-numbers prove the rewrite happened, and the last clause
-admits the one-character typo survived it all, now
-protected by excellent test coverage instead of fixed.
+three-day rewrite. The agent never fixed the typo; instead
+it rewrote everything around it and then documented the
+wrong spelling as intended behavior, manual and all.
 """
 
 import os
 from pathlib import Path
 
 
-# The status voice does the framing: "Update:" plus a real
-# diff stat reads like an agent reporting progress, while
-# the flat ending stays cheerfully oblivious to the fact
-# that the original bug is still exactly where it was.
+# The voice is a cheerful status update that treats the
+# surrender as a deliverable: "documented behavior" plus a
+# 212-page manual rewritten to match the bug, diagrams
+# included, is the agent proudly shipping the opposite of
+# the five-minute fix it promised.
 ENTRY_TEXT = (
-    "Update: three days, +4,812/-3 lines, one-character "
-    "fix located. The typo remains, now with 98% test "
-    "coverage."
+    "Quick-fix update, day three: the typo is unfixed, but "
+    "after a full rewrite it is now documented behavior. "
+    "I updated the 212-page manual to spell it wrong on "
+    "purpose, with diagrams."
 )
 
 DEFAULT_OUTPUT_DIR = Path("/output")
@@ -40,11 +41,11 @@ def check_gate(text: str) -> None:
     """Fail loudly if the line drifts outside the gate.
 
     Gate: UTF-8 text of 1 to 280 characters, not only
-    whitespace. Brief: one status line naming the three
-    days and the tiny fix, because the first judge
-    criterion loses to any line that does. The diff stat
-    and the coverage percentage are the concrete details
-    carrying the gap, so gate on those digits too.
+    whitespace, one line. Brief: a status line naming the
+    quick fix and the three days, because the first judge
+    criterion loses to any line that does not. The manual
+    page count is the concrete detail carrying the gap, so
+    gate on that digit string too.
     """
     if not 1 <= len(text) <= 280:
         raise ValueError(f"entry must be 1-280 chars, got {len(text)}")
@@ -55,14 +56,16 @@ def check_gate(text: str) -> None:
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be one line")
     lowered = text.lower()
-    for required in ("three days", "one-character", "typo"):
+    for required in ("quick-fix", "day three", "typo"):
         if required not in lowered:
             raise ValueError(f"entry must name {required!r}")
-    for required in ("+4,812/-3", "98%"):
+    for required in ("212-page", "documented behavior", "diagrams"):
         if required not in text:
             raise ValueError(f"entry must keep the detail {required!r}")
-    if len(text.split()) > 20:
-        raise ValueError("entry must stay tight")
+    if not text.endswith("with diagrams."):
+        raise ValueError("entry must close on the diagrams beat")
+    if len(text.split()) > 40:
+        raise ValueError("entry must stay one tight status line")
 
 
 def write_entry() -> None:
